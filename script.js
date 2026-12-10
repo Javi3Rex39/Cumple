@@ -1,19 +1,64 @@
-/* ======================================================================
-   PART 1: CANVAS FIREWORKS INTRO
-   Draws "Danielita / y / Javier / Feliz Cumpleaños / a Nosotros dos" as
-   fireworks that resolve into letters, then into floating balloons.
-   Runs once, then hands off to the slideshow via finishIntro().
-   ====================================================================== */
+const UNLOCK_AT = new Date( '2026-12-14T00:00:00-06:00' ); // 00:00 en Guatemala (UTC-6, sin horario de verano)
+const lockEl = document.getElementById( 'lockScreen' );
+const lDays = document.getElementById( 'lDays' );
+const lHours = document.getElementById( 'lHours' );
+const lMins = document.getElementById( 'lMins' );
+const lSecs = document.getElementById( 'lSecs' );
+const onUnlock = [];
+let clockOffset = 0;
+let unlocked = false;
+let lockTimer;
+
+function serverNow(){ return Date.now() + clockOffset; }
+
+function whenUnlocked( fn ){
+	if( unlocked ) fn(); else onUnlock.push( fn );
+}
+
+// la hora viene de la cabecera Date del servidor, para que cambiar el reloj del telefono no desbloquee el regalo;
+// si la peticion falla (sin red, file://) se usa el reloj del dispositivo
+function syncClock(){
+	return fetch( location.href, { method: 'HEAD', cache: 'no-store' } )
+		.then( function( r ){
+			var t = Date.parse( r.headers.get( 'Date' ) );
+			if( !isNaN( t ) ) clockOffset = t - Date.now();
+		} )
+		.catch( function(){} );
+}
+
+function unlock(){
+	if( unlocked ) return;
+	unlocked = true;
+	clearInterval( lockTimer );
+	lockEl.classList.add( 'hide' );
+	setTimeout( function(){ lockEl.style.display = 'none'; }, 900 );
+	onUnlock.splice( 0 ).forEach( function( fn ){ fn(); } );
+}
+
+function updateLock(){
+	var diff = UNLOCK_AT.getTime() - serverNow();
+	if( diff <= 0 ){ unlock(); return; }
+	var s = Math.floor( diff / 1000 );
+	lDays.textContent = pad( Math.floor( s / 86400 ) );
+	lHours.textContent = pad( Math.floor( ( s % 86400 ) / 3600 ) );
+	lMins.textContent = pad( Math.floor( ( s % 3600 ) / 60 ) );
+	lSecs.textContent = pad( s % 60 );
+}
+
+Promise.race( [ syncClock(), new Promise( function( r ){ setTimeout( r, 3000 ); } ) ] ).then( function(){
+	updateLock();
+	if( !unlocked ) lockTimer = setInterval( updateLock, 1000 );
+} );
 
 var w = c.width = window.innerWidth,
 		h = c.height = window.innerHeight,
 		ctx = c.getContext( '2d' ),
 
-		hw = w / 2, // half-width
+		hw = w / 2,
 		hh = h / 2,
 
 		opts = {
-			strings: [ 'Feliz', 'Cumpleaños', 'a', 'Nosotros dos <3' ],
+			strings: [ 'Feliz', 'Cumpleaños', 'a la', 'Niña más', 'Maravillosa', 'y', 'Especial', 'de todo', 'el Mundo' ],
 			charSize: 30, // overwritten by computeCanvasSizing() before letters are built
 			charSpacing: 35,
 			lineHeight: 40,
@@ -331,7 +376,7 @@ Letter.prototype.step = function(){
 			ctx.fillText( this.char, this.cx + this.dx, this.cy + this.dy + this.size );
 			ctx.shadowBlur = 0;
 
-			// SE INCREMENTÓ EL MARGEN A +120 PARA EVITAR QUE LA LETRA "A" DESAPAREZCA MIENTRAS ES VISIBLE
+			// margen de +120 para que la letra "a" no desaparezca mientras todavía es visible
 			if( this.cy + this.size + 120 < -hh || this.cx + 100 < -hw || this.cx - 100 > hw  )
 				this.phase = 'done';
 
@@ -478,13 +523,17 @@ function startIntroAnimation(){
 // fuente de reemplazo del sistema y las letras quedarían mal centradas.
 // Esperamos a que esté lista (con una salida de emergencia si el navegador
 // no soporta la Font Loading API) antes de arrancar la animación.
-if( document.fonts && document.fonts.load ){
-	Promise.all( [ document.fonts.load( '600 40px Fredoka' ), document.fonts.ready ] )
-		.then( startIntroAnimation )
-		.catch( startIntroAnimation );
-} else {
-	startIntroAnimation();
+function loadFontAndStart(){
+	if( document.fonts && document.fonts.load ){
+		Promise.all( [ document.fonts.load( '600 40px Fredoka' ), document.fonts.ready ] )
+			.then( startIntroAnimation )
+			.catch( startIntroAnimation );
+	} else {
+		startIntroAnimation();
+	}
 }
+
+whenUnlocked( loadFontAndStart );
 
 var initialWidth = window.innerWidth;
 
@@ -506,7 +555,6 @@ window.addEventListener( 'resize', function(){
 	}
 });
 
-/* ---- ambient starfield behind the canvas ---- */
 (function spawnStars(){
 	var field = document.getElementById( 'starfield' ),
 			count = 70;
@@ -528,11 +576,9 @@ window.addEventListener( 'resize', function(){
 	}
 })();
 
-/* ---- intro -> slideshow handoff ---- */
 var introScreenEl = document.getElementById( 'introScreen' );
 
 function finishIntro(){
-	// Ocultar la pantalla de intro (textos)
 	if(introScreenEl) {
 		introScreenEl.classList.add( 'hide' );
 		setTimeout( function(){ introScreenEl.style.display = 'none'; }, 900 );
@@ -544,9 +590,9 @@ function finishIntro(){
 	setTimeout( function(){ c.style.display = 'none'; }, 900 );
 }
 
-// Cambiamos el evento a 'window' para que escuche el clic en TODA la pantalla
+// el clic se escucha en window para que cualquier toque salte la intro
 window.addEventListener( 'click', function(){
-	if( !introDone ){
+	if( unlocked && !introDone ){
 		introDone = true;
 		finishIntro();
 	}
@@ -554,20 +600,14 @@ window.addEventListener( 'click', function(){
 
 // safety net: whatever the per-letter randomness does, never hold the
 // screen for more than ~16s (tuned generously for the slower pacing above)
-setTimeout( function(){
-	if( !introDone ){
-		introDone = true;
-		finishIntro();
-	}
-}, 16000 );
-
-
-/* ======================================================================
-   PART 2: SLIDESHOW
-   Same interaction model as the original build: click/tap or arrow keys
-   advance slides, the cake slide requires blowing out the candles first,
-   the last slide fires confetti once.
-   ====================================================================== */
+whenUnlocked( function(){
+	setTimeout( function(){
+		if( !introDone ){
+			introDone = true;
+			finishIntro();
+		}
+	}, 16000 );
+} );
 
 const slides = document.querySelectorAll('.slide');
 const total = slides.length;
@@ -578,7 +618,6 @@ let current = 0;
 let candlesBlown = false;
 let finaleFired = false;
 
-/* ---------- progress dots ---------- */
 for(let i=0;i<total;i++){
   const dot = document.createElement('i');
   progressEl.appendChild(dot);
@@ -590,7 +629,6 @@ function updateProgress(){
   });
 }
 
-/* ---------- slide navigation ---------- */
 function goTo(index){
   if(index<0 || index>=total) return;
   slides[current].classList.remove('active');
@@ -603,6 +641,7 @@ function goTo(index){
 }
 
 function next(){
+  if(!unlocked) return;
   if(current===3 && !candlesBlown){
     blowCandles();
     return;
@@ -635,6 +674,7 @@ stage.addEventListener('click', (e)=>{
 });
 
 document.addEventListener('keydown',(e)=>{
+  if(!unlocked) return;
   if(e.key==='ArrowRight' || e.key===' ') next();
   if(e.key==='ArrowLeft') goTo(current-1);
 });
@@ -646,7 +686,6 @@ document.getElementById('replayBtn').addEventListener('click',(e)=>{
   goTo(0);
 });
 
-/* ---------- ambient floating stickers ---------- */
 const particleWrap = document.getElementById('particles');
 const stickerEmojis = ['✨','🌸','💗','⭐','🎀','💫'];
 function spawnParticle(){
@@ -663,7 +702,6 @@ function spawnParticle(){
 setInterval(spawnParticle, 550);
 for(let i=0;i<10;i++) setTimeout(spawnParticle, i*280);
 
-/* ---------- confetti burst for finale ---------- */
 const confettiEmojis = ['💗','🎀','✨','🌸','⭐','💕'];
 function fireConfetti(){
   const burst = document.getElementById('burst');
@@ -680,7 +718,6 @@ function fireConfetti(){
   }
 }
 
-/* ---------- tap sparkle trail ---------- */
 const sparkleEmojis = ['✨','💫','⭐','🎀'];
 function spawnTapSparkle(x,y){
   for(let i=0;i<6;i++){
@@ -699,8 +736,7 @@ function spawnTapSparkle(x,y){
   }
 }
 
-/* ---------- "time since we met" live counter ---------- */
-const MET_AT = new Date( 2026, 7, 29, 17, 57, 0 ); // Aug 29 2026, 5:57 PM (month is 0-indexed)
+const MET_AT = new Date( 2024, 10, 8, 0, 0, 0 ); // 8 nov 2024, 00:00 (el mes empieza en 0)
 const cDays = document.getElementById('cDays');
 const cHours = document.getElementById('cHours');
 const cMins = document.getElementById('cMins');

@@ -3,7 +3,6 @@
   --sans:'Quicksand', sans-serif;
 }
 
-/* ============ INTRO SCREEN (canvas fireworks) ============ */
 #introScreen{
   position:fixed;inset:0;
   background:#111;
@@ -41,7 +40,6 @@
 }
 @keyframes fadeInHint{to{opacity:0.75;}}
 
-/* ============ DARK THEME (only theme) ============ */
 body{
   --bg-a:#07060d;
   --bg-b:#160f24;
@@ -89,7 +87,6 @@ body{
   *{animation-duration:0.01ms !important; animation-iteration-count:1 !important; transition-duration:0.01ms !important;}
 }
 
-/* ============ AURORA GLOW BLOBS ============ */
 .aurora{position:absolute;inset:0;overflow:hidden;z-index:0;pointer-events:none;}
 .aurora span{
   position:absolute;border-radius:50%;filter:blur(80px);opacity:0.5;
@@ -104,7 +101,6 @@ body{
   100%{transform:translate(36px,-46px) scale(1.2) rotate(20deg);}
 }
 
-/* ============ FLOATING PARTICLES (cute stickers) ============ */
 #particles{position:absolute;inset:0;z-index:1;pointer-events:none;overflow:hidden;}
 .particle{
   position:absolute;
@@ -124,7 +120,6 @@ body{
   100%{transform:translateY(-112vh) translateX(0) rotate(0deg) scale(0.6);opacity:0;}
 }
 
-/* ============ BALLOONS ============ */
 .balloon{
   position:absolute;bottom:-40px;
   width:48px;height:60px;
@@ -163,7 +158,6 @@ body{
   50%{transform:translateX(-50%) rotate(3deg);}
 }
 
-/* ============ PROGRESS DOTS ============ */
 .progress{position:absolute;top:calc(28px + env(safe-area-inset-top, 0px));left:50%;transform:translateX(-50%);display:flex;gap:8px;z-index:10;}
 .progress i{
   width:9px;height:9px;border-radius:50px;
@@ -173,11 +167,10 @@ body{
 .progress i.active{width:28px;background:var(--pink);box-shadow:0 0 10px var(--pink);}
 .progress i.done{background:var(--gold);}
 
-/* ============ STAGE / SLIDES ============ */
 .stage{position:relative;z-index:5;height:100%;width:100%;display:flex;align-items:center;justify-content:center;cursor:pointer;}
 .slide{
   position:absolute;inset:0;
-  display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;
+  display:flex;flex-direction:column;align-items:center;justify-content:flex-start;text-align:center;
   padding:calc(64px + env(safe-area-inset-top, 0px)) 8% calc(56px + env(safe-area-inset-bottom, 0px));
   overflow-y:auto;
   opacity:0;visibility:hidden;
@@ -185,6 +178,8 @@ body{
   transition:opacity .6s cubic-bezier(.34,1.56,.64,1), transform .6s cubic-bezier(.34,1.56,.64,1), visibility .6s;
 }
 .slide.active{opacity:1;visibility:visible;transform:translateY(0) scale(1) rotate(0deg);}
+/* centra el contenido cuando cabe y lo deja alcanzable con scroll cuando no cabe */
+.slide::before,.slide::after{content:"";margin:auto;}
 
 .eyebrow{
   font-family:var(--serif);
@@ -216,7 +211,6 @@ h1 em{
 
 .sub{margin-top:16px;font-size:clamp(13.5px,3.6vw,15.5px);color:var(--ink-dim);max-width:420px;line-height:1.6;font-weight:600;}
 
-/* ============ SLIDE 1: "time since we met" counter ============ */
 .counter{
   display:flex;gap:10px;margin-top:26px;
 }
@@ -251,7 +245,6 @@ h1 em{
   font-size:clamp(14.5px,3.8vw,17px);color:var(--ink);max-width:460px;line-height:1.7;
 }
 
-/* ============ SLIDE 2: universe favourite ============ */
 .orbit{position:relative;width:150px;height:150px;display:flex;align-items:center;justify-content:center;margin-bottom:28px;}
 .ring{position:absolute;border:1.5px dashed var(--card-border);border-radius:50%;animation:spin 12s linear infinite;}
 .ring.r1{width:150px;height:150px;}
@@ -261,7 +254,6 @@ h1 em{
 .bloom{font-size:38px;animation:pulseBloom 2s ease-in-out infinite;filter:drop-shadow(0 0 16px var(--pink));}
 @keyframes pulseBloom{0%,100%{transform:scale(1);}50%{transform:scale(1.15) rotate(8deg);}}
 
-/* ============ SLIDE 3: reasons (sticker cards) ============ */
 .reasons{display:flex;flex-direction:column;gap:13px;margin-top:26px;width:100%;max-width:440px;}
 .reason{
   display:flex;align-items:center;gap:14px;text-align:left;
@@ -285,7 +277,6 @@ h1 em{
 @keyframes popIn{to{opacity:1;transform:translateX(0) rotate(0) scale(1);}}
 @keyframes tinyFloat{0%,100%{transform:translateY(0);}50%{transform:translateY(-4px);}}
 
-/* ============ SLIDE 4: cake ============ */
 .cake-wrap{margin-bottom:24px;transform-origin:center bottom;}
 .cake{position:relative;width:160px;}
 .candles{display:flex;justify-content:center;gap:14px;margin-bottom:-4px;position:relative;z-index:2;}
@@ -321,7 +312,6 @@ h1 em{
 .wish-cta{font-family:var(--serif);font-weight:600;font-size:25px;margin-bottom:6px;}
 .hint{font-size:13px;color:var(--ink-dim);font-weight:600;display:flex;align-items:center;gap:6px;animation:pulse 2s ease-in-out infinite;}
 
-/* ============ SLIDE 5: finale ============ */
 .hearts{display:flex;gap:11px;margin-top:22px;font-size:22px;}
 .hearts span{animation:pop .6s cubic-bezier(.34,1.56,.64,1) both;}
 .slide.active .hearts span:nth-child(1){animation-delay:.4s;}
@@ -345,7 +335,6 @@ h1 em{
 .replay:hover{transform:scale(1.06) rotate(-2deg);border-color:var(--pink);}
 .replay:active{transform:scale(0.94);}
 
-/* ============ TAP HINT ============ */
 .tap-hint{
   position:absolute;bottom:calc(26px + env(safe-area-inset-bottom, 0px));left:50%;transform:translateX(-50%);
   font-size:11px;letter-spacing:2px;text-transform:uppercase;font-weight:700;
@@ -354,7 +343,6 @@ h1 em{
 }
 @keyframes pulse{0%,100%{opacity:0.4;}50%{opacity:0.9;}}
 
-/* ============ CONFETTI FINALE ============ */
 .burst{position:absolute;inset:0;pointer-events:none;z-index:8;overflow:hidden;}
 .confetti{position:absolute;top:-10px;font-size:16px;opacity:0.95;animation:fall 3s ease-in forwards;}
 @keyframes fall{
@@ -362,14 +350,12 @@ h1 em{
   100%{transform:translateY(112vh) rotate(560deg);opacity:0;}
 }
 
-/* ============ TAP SPARKLE BURST ============ */
 .sparkle-burst{position:fixed;pointer-events:none;z-index:50;font-size:14px;animation:sparkleOut .7s ease-out forwards;}
 @keyframes sparkleOut{
   0%{opacity:1;transform:translate(0,0) scale(0.6);}
   100%{opacity:0;transform:var(--tx) scale(1.1);}
 }
 
-/* ============ RESPONSIVE: small phones ============ */
 @media (max-width:420px){
   .reason{font-size:13.5px;padding:13px 15px;}
   .balloon{width:38px;height:48px;}
@@ -381,7 +367,6 @@ h1 em{
   .cake-wrap{transform:scale(0.82);}
 }
 
-/* ============ RESPONSIVE: very small phones (SE etc) ============ */
 @media (max-width:340px){
   .reasons{gap:9px;}
   .reason{font-size:12.5px;padding:11px 13px;gap:10px;}
@@ -389,7 +374,6 @@ h1 em{
   .balloon{width:30px;height:38px;}
 }
 
-/* ============ RESPONSIVE: short / landscape viewports ============ */
 @media (max-height:560px){
   .slide{padding-top:calc(48px + env(safe-area-inset-top, 0px));padding-bottom:calc(40px + env(safe-area-inset-bottom, 0px));}
   h1{font-size:clamp(22px,5.5vw,34px);}
@@ -411,7 +395,6 @@ h1 em{
   .balloon{display:none;}
 }
 
-/* ============ RESPONSIVE: tablets / small desktop ============ */
 @media (min-width:700px) and (min-height:600px){
   .reasons{max-width:480px;}
   .quote{max-width:520px;}
@@ -423,7 +406,6 @@ h1 em{
   .bloom{font-size:42px;}
 }
 
-/* ============ RESPONSIVE: large desktop ============ */
 @media (min-width:1200px) and (min-height:700px){
   .reasons{max-width:520px;}
   .reason{font-size:15.5px;padding:17px 20px;}
@@ -431,3 +413,15 @@ h1 em{
   .cake-wrap{transform:scale(1.25);}
   .intro-hint{font-size:13px;}
 }
+
+#lockScreen{
+  position:fixed;inset:0;z-index:200;
+  display:flex;flex-direction:column;align-items:center;justify-content:flex-start;text-align:center;
+  padding:calc(40px + env(safe-area-inset-top, 0px)) 8% calc(40px + env(safe-area-inset-bottom, 0px));
+  overflow-y:auto;
+  background:linear-gradient(135deg, var(--bg-a) 0%, var(--bg-b) 45%, var(--bg-c) 100%);
+  transition:opacity .8s ease, visibility .8s ease;
+}
+#lockScreen::before,#lockScreen::after{content:"";margin:auto;}
+#lockScreen.hide{opacity:0;visibility:hidden;pointer-events:none;}
+.lock-icon{font-size:42px;margin-bottom:18px;animation:pulseBloom 2s ease-in-out infinite;filter:drop-shadow(0 0 16px var(--pink));}

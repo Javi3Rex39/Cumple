@@ -1,23 +1,39 @@
 <!DOCTYPE html>
 <html lang="es">
+
 <head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
-<title>Feliz Cumpleaños 🎂</title>
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Quicksand:wght@500;600;700&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="style.css">
+  <meta charset="UTF-8">
+  <meta name="viewport"
+    content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+  <title>Feliz Cumpleaños 🎂</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link
+    href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Quicksand:wght@500;600;700&display=swap"
+    rel="stylesheet">
+  <link rel="stylesheet" href="style.css">
 </head>
+
 <body>
 
-  <!-- ===== INTRO: canvas fireworks ===== -->
+  <div id="lockScreen">
+    <div class="lock-icon">🔒</div>
+    <h1>Tu regalo se abre <em>a las 12:00 AM del 14 de diciembre</em></h1>
+    <p class="sub">Ya casi, mi niña linda. Aguanta un poquito, que lo bueno se hace esperar ♥</p>
+    <div class="counter">
+      <div class="counter-item"><span class="num" id="lDays">--</span><span class="label">días</span></div>
+      <div class="counter-item"><span class="num" id="lHours">--</span><span class="label">horas</span></div>
+      <div class="counter-item"><span class="num" id="lMins">--</span><span class="label">min</span></div>
+      <div class="counter-item"><span class="num" id="lSecs">--</span><span class="label">seg</span></div>
+    </div>
+    <p class="counter-caption">para que se desbloquee tu regalo</p>
+  </div>
+
   <div id="introScreen">
     <div class="starfield" id="starfield"></div>
     <canvas id="c"></canvas>
     <div class="intro-hint">toca para continuar ✨</div>
   </div>
 
-  <!-- ===== SLIDESHOW ===== -->
   <div class="aurora"><span></span><span></span><span></span><span></span></div>
   <div id="particles"></div>
 
@@ -30,11 +46,12 @@
 
   <div class="stage" id="stage">
 
-    <!-- Slide 1 -->
     <section class="slide active" data-index="0">
-      <div class="eyebrow">💗 1 DE SEPTIEMBRE 💗</div>
-      <h1>Hoy es nuestro Cumpleaños <em> Felicidades Tkm <3 </em></h1>
-      <p class="sub">Tu 17 y yo 25, la misma fecha... ese es mero Destino que nos puso juntos 🌸</p>
+      <div class="eyebrow">💗 14 De Diciembre 💗</div>
+      <h1>Hoy es el Día de tu Cumpleaños <em> Este Día es para ti, y unicamente para ti mi niña Linda <3 </em>
+      </h1>
+      <p class="sub">Ya cumples 18 años en un abrir y cerrar de ojos, pero a mis ojos... siempre seguiras siendo mi
+        bella y dulce niña especial🌸</p>
 
       <div class="counter" id="counter">
         <div class="counter-item"><span class="num" id="cDays">00</span><span class="label">días</span></div>
@@ -45,7 +62,6 @@
       <p class="counter-caption">desde que nos conocimos ✨</p>
     </section>
 
-    <!-- Slide 2 -->
     <section class="slide" data-index="1">
       <div class="orbit">
         <div class="ring r1"></div>
@@ -54,28 +70,71 @@
         <div class="bloom">🌸</div>
       </div>
       <h1>Dicen que</h1>
-      <p class="quote">nacer la misma fecha no es solo coincidencia... a veces es destino ✨</p>
+      <p class="quote">Los 18 llegan con nuevas aventuras, sueños y momentos inolvidables, pero yo creo que uno de los
+        regalos más bonitos de esta etapa es poder compartirla contigo.
+        Deseo que la vida te regale todo lo bonito que mereces, que nunca pierdas esa luz tan tuya y que siempre tengas
+        razones para sonreír. Quiero verte cumplir cada sueño y estar a tu lado para recordarte lo maravillosa que eres.
+        Felices 18, mi amor.
+        Ojalá la vida me permita celebrar muchísimos cumpleaños más contigo. ❤️✨</p>
     </section>
 
-    <!-- Slide 3 -->
     <section class="slide" data-index="2">
       <h1 style="font-size:clamp(24px,5vw,36px);">Por qué eres increíble</h1>
       <p class="sub" style="margin-top:6px;">déjame contar las razones 🎀</p>
       <div class="reasons">
-        <div class="reason"><span class="ic">🌟</span>Tu carita alegra mi dia a dia</div>
-        <div class="reason"><span class="ic">💞</span>La forma en la que me miras es única</div>
-        <div class="reason"><span class="ic">✨</span>Con tu Vocecita haces que el momento sea mágico</div>
-        <div class="reason"><span class="ic">🎀</span>El vida es mejor contigo (auque nos conocimos hace poco jaja) </div>
+        <div class="reason"><span class="ic">🥹</span>Esos ojitos tuyos que podrían dejarme enamorado incluso si los veo
+          un millón de veces</div>
+        <div class="reason"><span class="ic">🌷</span>Esa sonrisa tan preciosa que tiene el poder de convertirse en mi
+          lugar favorito</div>
+        <div class="reason"><span class="ic">🎀</span>Tu vocecita, que podría escuchar durante horas sin cansarme ni un
+          poquito</div>
+        <div class="reason"><span class="ic">🦋</span>Esa personalidad tan tuya que me tiene completamente loco por ti
+        </div>
+        <div class="reason"><span class="ic">💗</span>Lo amorosa que eres y esa manera tan bonita de hacerme sentir
+          querido</div>
+        <div class="reason"><span class="ic">🧸</span>Lo cariñosa que eres y esas ganas de llenarte de besitos</div>
+        <div class="reason"><span class="ic">🌸</span>Lo atenta que eres, hasta con los detallitos que parecen
+          pequeñitos, pero significan muchísimo</div>
+        <div class="reason"><span class="ic">😍</span>Lo hermosísima que eres, que a veces ni sé cómo tuve tanta suerte
+          de tenerte</div>
+        <div class="reason"><span class="ic">🤭</span>Tu Sonrisita tan linda que provoca que quiera hacer mil tonterías
+          solo para verla</div>
+        <div class="reason"><span class="ic">💘</span>Ese corazoncito tan bonito que tienes y que me dan ganas de cuidar
+          toda la vida</div>
+        <div class="reason"><span class="ic">🐣</span>Tus ocurrencias, tus ideas y esas cositas tuyas que me hacen
+          pensar: qué niña tan preciosa</div>
+        <div class="reason"><span class="ic">🫶</span>La forma en la que me haces sentir especial sin tener que hacer
+          demasiado</div>
+        <div class="reason"><span class="ic">🪷</span>Lo linda que eres incluso despeinada, recién bañadita o haciendo
+          tus caritas más raras</div>
+        <div class="reason"><span class="ic">✨</span>Tu manera de pensar, de expresarte y de ver las cosas; simplemente
+          me encanta tu cabecita</div>
+        <div class="reason"><span class="ic">🥰</span>Lo bonito que se siente compartir hasta los momentos más simples
+          contigo</div>
+        <div class="reason"><span class="ic">💞</span>Cada uno de tus detallitos, incluso esos que tú consideras
+          defectos y que también forman parte de ti</div>
+        <div class="reason"><span class="ic">🌙</span>Esa capacidad que tienes de enamorarme más y más, incluso cuando
+          creo que ya no puedo hacerlo</div>
+        <div class="reason"><span class="ic">❤️</span>Simplemente ser tú. No necesito que seas perfecta, solo necesito
+          que sigas siendo esa niña tan maravillosa de la que me enamoré</div>
       </div>
     </section>
 
-    <!-- Slide 4 -->
     <section class="slide" data-index="3">
       <div class="cake-wrap">
         <div class="candles">
-          <div class="candle c1"><div class="flame" data-flame></div><div class="puff" data-puff>💨</div></div>
-          <div class="candle c2"><div class="flame" data-flame></div><div class="puff" data-puff>💨</div></div>
-          <div class="candle c3"><div class="flame" data-flame></div><div class="puff" data-puff>💨</div></div>
+          <div class="candle c1">
+            <div class="flame" data-flame></div>
+            <div class="puff" data-puff>💨</div>
+          </div>
+          <div class="candle c2">
+            <div class="flame" data-flame></div>
+            <div class="puff" data-puff>💨</div>
+          </div>
+          <div class="candle c3">
+            <div class="flame" data-flame></div>
+            <div class="puff" data-puff>💨</div>
+          </div>
         </div>
         <div class="cake">
           <div class="tier tier1"></div>
@@ -87,11 +146,16 @@
       <div class="hint">✨ toca en cualquier lado para soplar las velas</div>
     </section>
 
-    <!-- Slide 5 -->
     <section class="slide" data-index="4">
-      <div class="eyebrow">🎉 Tanto a ti como para mi nos Deseo un... 🎉</div>
+      <div class="eyebrow">🎉 Para la Princesa que llena de sueños y esperanzas mi corazón le desdeo un muy... 🎉</div>
       <h1>Feliz <em>Cumpleaños!</em></h1>
-      <p class="quote">"Talvez es algo Cursi (lo se) pero creeme esto lo hice corriendo y de corazoncito Chiii. Que sepas que estos dias contigo me alegra compartirlos contigo, si me permites ser egoista y darme una pequeña oportunidad quiero que pasemos mas Cumpleaños juntos. Pero juntos de verdad donde tu y yo estemos en el mismo sitio. Me llevara un rato pero hare lo mejor que pueda jeje  🌸"</p>
+      <p class="quote">"Y bueno, mi niña preciosa, podría regalarte mil y un palabras más, llenar páginas enteras
+        diciéndote lo muchísimo que te amo y aun así sentiría que me quedo cortito para expresar todo lo que llevo en mi
+        corazón por ti. Ojalá cada palabrita de este regalo te recuerde lo especial que eres, lo afortunado que me
+        siento de tenerte y lo muchísimo que mereces ser amada. Nunca olvides que tienes a alguien que te mira con
+        ojitos de enamorado, que se siente orgulloso de ti y que desea verte feliz en cada etapa de tu vida. Felices 18,
+        mi amor. Que este sea apenas uno de los muchísimos cumpleaños que me permitas celebrar contigo. Te amo más de lo
+        que cabría en mil y un palabras. ❤️ 🌸"</p>
       <div class="hearts">
         <span>💗</span><span>💕</span><span>🎀</span><span>💖</span><span>💗</span>
       </div>
@@ -104,7 +168,8 @@
 
   <div class="tap-hint" id="tapHint">toca para continuar →</div>
 
-<script src="script.js"></script>
+  <script src="script.js"></script>
 
 </body>
+
 </html>
