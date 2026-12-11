@@ -1,4 +1,4 @@
-const LOCK_ENABLED = false; // false desactiva el bloqueo (para trabajar); true lo activa
+const LOCK_ENABLED = true; // false desactiva el bloqueo (para trabajar); true lo activa
 const UNLOCK_AT = new Date( '2026-12-14T00:00:00-06:00' ); // 00:00 en Guatemala (UTC-6, sin horario de verano)
 const lockEl = document.getElementById( 'lockScreen' );
 const lDays = document.getElementById( 'lDays' );
