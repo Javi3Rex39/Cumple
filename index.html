@@ -42,6 +42,17 @@
   <div class="balloon b3"></div>
   <div class="balloon b4"></div>
 
+  <div id="cosmos">
+    <div class="nebula"><span></span><span></span><span></span></div>
+    <div class="milkyway"></div>
+    <div class="cosmos-stars" id="cosmosStars"></div>
+    <div class="moon"><i class="crater c1"></i><i class="crater c2"></i><i class="crater c3"></i><i class="crater c4"></i></div>
+    <div class="planet"></div>
+    <div class="meteor m1"></div>
+    <div class="meteor m2"></div>
+    <div class="meteor m3"></div>
+  </div>
+
   <div class="progress" id="progress"></div>
 
   <div class="stage" id="stage">
@@ -81,7 +92,13 @@
     <section class="slide" data-index="2">
       <h1 style="font-size:clamp(24px,5vw,36px);">Por qué eres increíble</h1>
       <p class="sub" style="margin-top:6px;">déjame contar las razones 🎀</p>
-      <div class="reasons">
+      <p class="sky-count" id="skyCount">0 de 18</p>
+      <div class="sky" id="sky">
+        <svg class="sky-lines" id="skyLines" viewBox="0 0 100 100" preserveAspectRatio="none"></svg>
+      </div>
+      <p class="sky-hint" id="skyHint">toca las estrellas</p>
+      <p class="sky-final" id="skyFinal">Las 18 estrellas, una por cada año tuyo. Y aun así me faltan cielos para todas mis razones ♥</p>
+      <div class="reasons-data" id="reasonsData">
         <div class="reason"><span class="ic">🥹</span>Esos ojitos tuyos que podrían dejarme enamorado incluso si los veo
           un millón de veces</div>
         <div class="reason"><span class="ic">🌷</span>Esa sonrisa tan preciosa que tiene el poder de convertirse en mi
@@ -167,6 +184,22 @@
   </div>
 
   <div class="tap-hint" id="tapHint">toca para continuar →</div>
+
+  <div class="star-card" id="starCard">
+    <div class="star-card-inner">
+      <div class="star-photo"><img id="starImg" alt=""><span id="starIcon"></span></div>
+      <p class="star-text" id="starText"></p>
+      <p class="star-num" id="starNum"></p>
+    </div>
+  </div>
+
+  <button class="sound-btn" id="soundBtn" type="button" aria-label="Sonido activado">
+    <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+      <path d="M3 9v6h4l5 4V5L7 9H3z"/>
+      <path class="waves" d="M16 8.5a5 5 0 010 7M18.5 6a8.5 8.5 0 010 12"/>
+      <path class="slash" d="M3 3l18 18"/>
+    </svg>
+  </button>
 
   <script src="script.js"></script>
 

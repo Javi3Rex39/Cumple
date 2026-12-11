@@ -1,3 +1,4 @@
+const LOCK_ENABLED = false; // false desactiva el bloqueo (para trabajar); true lo activa
 const UNLOCK_AT = new Date( '2026-12-14T00:00:00-06:00' ); // 00:00 en Guatemala (UTC-6, sin horario de verano)
 const lockEl = document.getElementById( 'lockScreen' );
 const lDays = document.getElementById( 'lDays' );
@@ -45,10 +46,15 @@ function updateLock(){
 	lSecs.textContent = pad( s % 60 );
 }
 
-Promise.race( [ syncClock(), new Promise( function( r ){ setTimeout( r, 3000 ); } ) ] ).then( function(){
-	updateLock();
-	if( !unlocked ) lockTimer = setInterval( updateLock, 1000 );
-} );
+if( LOCK_ENABLED ){
+	Promise.race( [ syncClock(), new Promise( function( r ){ setTimeout( r, 3000 ); } ) ] ).then( function(){
+		updateLock();
+		if( !unlocked ) lockTimer = setInterval( updateLock, 1000 );
+	} );
+} else {
+	lockEl.style.display = 'none';
+	unlocked = true;
+}
 
 var w = c.width = window.innerWidth,
 		h = c.height = window.innerHeight,
@@ -635,13 +641,15 @@ function goTo(index){
   current = index;
   slides[current].classList.add('active');
   updateProgress();
-  tapHint.style.display = current===total-1 ? 'none' : 'flex';
+  tapHint.style.display = (current===total-1 || (current===STAR_SLIDE && !constellationDone)) ? 'none' : 'flex';
+  document.body.classList.toggle('cosmos', current===STAR_SLIDE);
   if(current===3){ resetCandles(); }
   if(current===total-1 && !finaleFired){ fireConfetti(); finaleFired = true; }
 }
 
 function next(){
   if(!unlocked) return;
+  if(current===STAR_SLIDE && !constellationDone) return;
   if(current===3 && !candlesBlown){
     blowCandles();
     return;
@@ -670,11 +678,16 @@ function blowCandles(){
 
 stage.addEventListener('click', (e)=>{
   spawnTapSparkle(e.clientX, e.clientY);
+  if(current===STAR_SLIDE) sfx.tap();
   next();
 });
 
 document.addEventListener('keydown',(e)=>{
   if(!unlocked) return;
+  if(starCard.classList.contains('open')){
+    if(e.key==='Escape' || e.key===' ' || e.key==='Enter') closeStar();
+    return;
+  }
   if(e.key==='ArrowRight' || e.key===' ') next();
   if(e.key==='ArrowLeft') goTo(current-1);
 });
@@ -683,6 +696,7 @@ document.getElementById('replayBtn').addEventListener('click',(e)=>{
   e.stopPropagation();
   finaleFired = false;
   document.getElementById('burst').innerHTML = '';
+  resetConstellation();
   goTo(0);
 });
 
@@ -762,5 +776,271 @@ function updateCounter(){
 
 updateCounter();
 setInterval(updateCounter, 1000);
+
+const STAR_SLIDE = 2;
+const FOTOS_DIR = 'fotos/';
+const FOTO_EXT = '.jpg';
+
+const sky = document.getElementById('sky');
+const skyLines = document.getElementById('skyLines');
+const skyCount = document.getElementById('skyCount');
+const skyHint = document.getElementById('skyHint');
+const skyFinal = document.getElementById('skyFinal');
+const starCard = document.getElementById('starCard');
+const starImg = document.getElementById('starImg');
+const starIcon = document.getElementById('starIcon');
+const starText = document.getElementById('starText');
+const starNum = document.getElementById('starNum');
+
+const starReasons = [...document.querySelectorAll('#reasonsData .reason')].map(el=>{
+  const ic = el.querySelector('.ic');
+  const icon = ic ? ic.textContent : '';
+  const text = el.textContent.replace(icon, '').replace(/\s+/g, ' ').trim();
+  return { icon, text };
+});
+const starTotal = starReasons.length;
+const stars = [];
+const segs = [];
+let litCount = 0;
+let constellationDone = false;
+
+// puntos equidistantes sobre la curva del corazon (no por angulo, que amontona las estrellas en la punta superior)
+function heartPoints(n){
+  const dense = [];
+  const steps = 2000;
+  for(let k=0;k<=steps;k++){
+    const t = Math.PI + (k/steps)*Math.PI*2;
+    dense.push([
+      16*Math.pow(Math.sin(t),3),
+      13*Math.cos(t) - 5*Math.cos(2*t) - 2*Math.cos(3*t) - Math.cos(4*t)
+    ]);
+  }
+  const lens = [0];
+  for(let k=1;k<dense.length;k++){
+    lens.push(lens[k-1] + Math.hypot(dense[k][0]-dense[k-1][0], dense[k][1]-dense[k-1][1]));
+  }
+  const total = lens[lens.length-1];
+  const ys = dense.map(p=>p[1]);
+  const minY = Math.min(...ys), maxY = Math.max(...ys);
+  const pts = [];
+  let k = 0;
+  for(let i=0;i<n;i++){
+    const target = total*i/n;
+    while(lens[k] < target) k++;
+    pts.push({
+      left: 8 + (dense[k][0] + 16) / 32 * 84,
+      top: 8 + (maxY - dense[k][1]) / (maxY - minY) * 84
+    });
+  }
+  return pts;
+}
+
+const heart = heartPoints(starTotal);
+
+heart.forEach((p,i)=>{
+  const q = heart[(i+1) % starTotal];
+  const seg = document.createElementNS('http://www.w3.org/2000/svg', 'line');
+  seg.setAttribute('x1', p.left); seg.setAttribute('y1', p.top);
+  seg.setAttribute('x2', q.left); seg.setAttribute('y2', q.top);
+  skyLines.appendChild(seg);
+  segs.push(seg);
+});
+
+heart.forEach((p,i)=>{
+  const b = document.createElement('button');
+  b.type = 'button';
+  b.className = 'star-btn';
+  b.setAttribute('aria-label', 'Razón ' + (i+1));
+  b.style.left = p.left + '%';
+  b.style.top = p.top + '%';
+  b.style.setProperty('--d', (Math.random()*2.4).toFixed(2) + 's');
+  b.addEventListener('click', (e)=>{
+    e.stopPropagation();
+    openStar(i);
+  });
+  sky.appendChild(b);
+  stars.push(b);
+});
+
+function lightStar(i){
+  if(stars[i].classList.contains('lit')) return;
+  stars[i].classList.add('lit');
+  litCount++;
+  skyCount.textContent = litCount + ' de ' + starTotal;
+  const prev = (i - 1 + starTotal) % starTotal;
+  const next = (i + 1) % starTotal;
+  if(stars[prev].classList.contains('lit')) segs[prev].classList.add('on');
+  if(stars[next].classList.contains('lit')) segs[i].classList.add('on');
+}
+
+function openStar(i){
+  lightStar(i);
+  sfx.star(i);
+  const r = starReasons[i];
+  starIcon.textContent = r.icon;
+  starText.textContent = r.text;
+  starNum.textContent = litCount + ' de ' + starTotal + ' · toca para cerrar';
+
+  const showPhoto = ()=>{ starImg.style.display = 'block'; starIcon.style.display = 'none'; };
+  const showIcon = ()=>{ starImg.style.display = 'none'; starIcon.style.display = ''; };
+  showIcon();
+  starImg.onload = showPhoto;
+  starImg.onerror = showIcon;
+  starImg.removeAttribute('src');
+  starImg.src = FOTOS_DIR + 'foto' + (i+1) + FOTO_EXT;
+  if(starImg.complete){
+    if(starImg.naturalWidth) showPhoto(); else showIcon();
+  }
+
+  starCard.classList.add('open');
+}
+
+function closeStar(){
+  if(!starCard.classList.contains('open')) return;
+  starCard.classList.remove('open');
+  if(litCount === starTotal && !constellationDone){
+    constellationDone = true;
+    sky.classList.add('complete');
+    skyFinal.classList.add('show');
+    skyHint.style.display = 'none';
+    tapHint.style.display = 'flex';
+    sfx.finale();
+  } else {
+    sfx.close();
+  }
+}
+
+starCard.addEventListener('click', closeStar);
+
+function resetConstellation(){
+  litCount = 0;
+  constellationDone = false;
+  skyCount.textContent = '0 de ' + starTotal;
+  skyHint.style.display = '';
+  skyFinal.classList.remove('show');
+  sky.classList.remove('complete');
+  stars.forEach(s=>s.classList.remove('lit'));
+  segs.forEach(s=>s.classList.remove('on'));
+}
+
+// sonidos sintetizados con Web Audio (sin archivos de audio): campanitas de cristal en escala pentatonica con reverberacion
+const sfx = (function(){
+  let ctx = null, master = null, reverb = null, muted = false;
+  const PENTA = [0, 2, 4, 7, 9];
+  const BASE = 261.63;
+
+  function hz(semitones){ return BASE * Math.pow(2, semitones / 12); }
+  function degree(i){ return PENTA[i % 5] + 12 * Math.floor(i / 5); }
+
+  function impulse(secs, decay){
+    const len = Math.floor(ctx.sampleRate * secs);
+    const buf = ctx.createBuffer(2, len, ctx.sampleRate);
+    for(let ch=0; ch<2; ch++){
+      const data = buf.getChannelData(ch);
+      for(let i=0; i<len; i++) data[i] = (Math.random()*2 - 1) * Math.pow(1 - i/len, decay);
+    }
+    return buf;
+  }
+
+  function ready(){
+    if(muted) return false;
+    if(!ctx){
+      const AC = window.AudioContext || window.webkitAudioContext;
+      if(!AC) return false;
+      ctx = new AC();
+      const comp = ctx.createDynamicsCompressor();
+      master = ctx.createGain();
+      master.gain.value = 0.5;
+      master.connect(comp);
+      comp.connect(ctx.destination);
+      reverb = ctx.createConvolver();
+      reverb.buffer = impulse(2.6, 2.4);
+      const wet = ctx.createGain();
+      wet.gain.value = 0.5;
+      reverb.connect(wet);
+      wet.connect(master);
+    }
+    if(ctx.state === 'suspended') ctx.resume();
+    return true;
+  }
+
+  // fundamental + parciales inarmonicos que decaen mas rapido: timbre de vidrio
+  function note(freq, delay, gain, dur){
+    const t0 = ctx.currentTime + 0.01 + delay;
+    [[1, 1], [2.76, .32], [5.4, .1]].forEach(function(p){
+      const ratio = p[0], g = p[1];
+      const d = dur / (1 + (ratio - 1) * 0.6);
+      const o = ctx.createOscillator();
+      o.type = 'sine';
+      o.frequency.value = freq * ratio;
+      const e = ctx.createGain();
+      e.gain.setValueAtTime(0.0001, t0);
+      e.gain.linearRampToValueAtTime(gain * g, t0 + 0.006);
+      e.gain.exponentialRampToValueAtTime(0.0001, t0 + d);
+      const send = ctx.createGain();
+      send.gain.value = 0.8;
+      o.connect(e);
+      e.connect(master);
+      e.connect(send);
+      send.connect(reverb);
+      o.start(t0);
+      o.stop(t0 + d + 0.05);
+    });
+  }
+
+  return {
+    star: function(i){
+      if(!ready()) return;
+      const s = degree(i);
+      note(hz(s), 0, 0.2, 2.2);
+      note(hz(s + 12), 0.09, 0.07, 1.4);
+    },
+    tap: function(){
+      if(!ready()) return;
+      const a = Math.floor(Math.random() * 5);
+      note(hz(PENTA[a] + 24), 0, 0.07, 1.0);
+      note(hz(PENTA[(a + 2) % 5] + 24), 0.06, 0.05, 0.9);
+    },
+    close: function(){
+      if(!ready()) return;
+      note(hz(PENTA[2] + 12), 0, 0.06, 0.9);
+    },
+    finale: function(){
+      if(!ready()) return;
+      for(let k=0; k<12; k++) note(hz(degree(k)), k * 0.11, 0.12, 2.4);
+      [12, 16, 19, 24, 26].forEach(function(s, k){ note(hz(s), 1.5 + k * 0.04, 0.1, 4); });
+    },
+    toggle: function(){
+      muted = !muted;
+      return muted;
+    }
+  };
+})();
+
+const soundBtn = document.getElementById('soundBtn');
+soundBtn.addEventListener('click', ()=>{
+  const m = sfx.toggle();
+  soundBtn.classList.toggle('muted', m);
+  soundBtn.setAttribute('aria-label', m ? 'Sonido desactivado' : 'Sonido activado');
+});
+
+(function spawnCosmosStars(){
+  const field = document.getElementById('cosmosStars');
+  const tints = ['#ffffff','#ffffff','#ffffff','#cfd8ff','#ffe9b0','#ffc2e0'];
+  for(let i=0;i<110;i++){
+    const s = document.createElement('div');
+    s.className = 'star';
+    const size = 1 + Math.random()*2.2;
+    s.style.width = size + 'px';
+    s.style.height = size + 'px';
+    s.style.left = Math.random()*100 + '%';
+    s.style.top = Math.random()*100 + '%';
+    s.style.background = tints[Math.floor(Math.random()*tints.length)];
+    s.style.setProperty('--star-max', (.4 + Math.random()*.6).toFixed(2));
+    s.style.animationDuration = (1.8 + Math.random()*3.6) + 's';
+    s.style.animationDelay = (Math.random()*4) + 's';
+    field.appendChild(s);
+  }
+})();
 
 updateProgress();
