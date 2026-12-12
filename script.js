@@ -12,7 +12,7 @@ let lockTimer;
 
 // acceso del desarrollador: mantener presionado el candado y escribir la clave (se guarda solo su hash, no la clave)
 const DEV_SALT = 'cumple-valeria';
-const DEV_HASH = '1360b37926ba4bc63fc09e4226bc817b1b294aae3199c14d95ab6d77592d100a';
+const DEV_HASH = 'ecf2a5aba3b3dc8dc02cb60dc73374f72c4d0db88fc854b16d48ef5592b6e8b6';
 const DEV_KEY = 'dev-ok';
 const devPanel = document.getElementById( 'devPanel' );
 const devPass = document.getElementById( 'devPass' );
