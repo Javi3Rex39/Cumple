@@ -1,4 +1,4 @@
-const LOCK_ENABLED = false; // false desactiva el bloqueo (para trabajar); true lo activa
+const LOCK_ENABLED = true; // false desactiva el bloqueo por completo; true lo activa
 const UNLOCK_AT = new Date( '2026-12-14T00:00:00-06:00' ); // 00:00 en Guatemala (UTC-6, sin horario de verano)
 const lockEl = document.getElementById( 'lockScreen' );
 const lDays = document.getElementById( 'lDays' );
@@ -9,6 +9,83 @@ const onUnlock = [];
 let clockOffset = 0;
 let unlocked = false;
 let lockTimer;
+
+// acceso del desarrollador: mantener presionado el candado y escribir la clave (se guarda solo su hash, no la clave)
+const DEV_SALT = 'cumple-valeria';
+const DEV_HASH = '1360b37926ba4bc63fc09e4226bc817b1b294aae3199c14d95ab6d77592d100a';
+const DEV_KEY = 'dev-ok';
+const devPanel = document.getElementById( 'devPanel' );
+const devPass = document.getElementById( 'devPass' );
+const devMsg = document.getElementById( 'devMsg' );
+const lockIcon = document.getElementById( 'lockIcon' );
+let holdTimer = null;
+
+function devPassed(){
+	try { return sessionStorage.getItem( DEV_KEY ) === '1'; } catch( e ){ return false; }
+}
+
+function sha256( text ){
+	return crypto.subtle.digest( 'SHA-256', new TextEncoder().encode( text ) ).then( function( buf ){
+		return Array.from( new Uint8Array( buf ) ).map( function( b ){ return b.toString( 16 ).padStart( 2, '0' ); } ).join( '' );
+	} );
+}
+
+function openDev(){
+	devMsg.textContent = '';
+	devPass.value = '';
+	devPanel.classList.add( 'open' );
+	setTimeout( function(){ devPass.focus(); }, 50 );
+}
+
+function closeDev(){
+	devPanel.classList.remove( 'open' );
+	devPass.blur();
+}
+
+function tryDev(){
+	if( !( window.crypto && crypto.subtle ) ){
+		devMsg.textContent = 'requiere https';
+		return;
+	}
+	sha256( DEV_SALT + ':' + devPass.value ).then( function( hash ){
+		if( hash === DEV_HASH ){
+			try { sessionStorage.setItem( DEV_KEY, '1' ); } catch( e ){}
+			closeDev();
+			unlock();
+		} else {
+			devMsg.textContent = 'no es esa';
+			devPanel.classList.remove( 'shake' );
+			void devPanel.offsetWidth;
+			devPanel.classList.add( 'shake' );
+		}
+	} );
+}
+
+function holdStart(){
+	lockIcon.classList.add( 'holding' );
+	holdTimer = setTimeout( function(){
+		holdTimer = null;
+		lockIcon.classList.remove( 'holding' );
+		openDev();
+	}, 1500 );
+}
+
+function holdEnd(){
+	if( holdTimer ){ clearTimeout( holdTimer ); holdTimer = null; }
+	lockIcon.classList.remove( 'holding' );
+}
+
+lockIcon.addEventListener( 'pointerdown', holdStart );
+[ 'pointerup', 'pointerleave', 'pointercancel' ].forEach( function( ev ){ lockIcon.addEventListener( ev, holdEnd ); } );
+lockIcon.addEventListener( 'contextmenu', function( e ){ e.preventDefault(); } );
+document.getElementById( 'devGo' ).addEventListener( 'click', tryDev );
+devPass.addEventListener( 'keydown', function( e ){
+	if( e.key === 'Enter' ) tryDev();
+	if( e.key === 'Escape' ) closeDev();
+} );
+lockEl.addEventListener( 'click', function( e ){
+	if( devPanel.classList.contains( 'open' ) && !devPanel.contains( e.target ) && !e.target.closest( '.lock-icon' ) ) closeDev();
+} );
 
 function serverNow(){ return Date.now() + clockOffset; }
 
@@ -46,7 +123,7 @@ function updateLock(){
 	lSecs.textContent = pad( s % 60 );
 }
 
-if( LOCK_ENABLED ){
+if( LOCK_ENABLED && !devPassed() ){
 	Promise.race( [ syncClock(), new Promise( function( r ){ setTimeout( r, 3000 ); } ) ] ).then( function(){
 		updateLock();
 		if( !unlocked ) lockTimer = setInterval( updateLock, 1000 );
@@ -643,14 +720,18 @@ function goTo(index){
   updateProgress();
   tapHint.style.display = (current===total-1 || (current===STAR_SLIDE && !constellationDone)) ? 'none' : 'flex';
   document.body.classList.toggle('cosmos', current===STAR_SLIDE);
-  if(current===3){ resetCandles(); }
+  if(current >= STAR_SLIDE - 1) preloadPhotos();
+  if(current===CAKE_SLIDE){ resetCandles(); }
+  if(current===ID_SLIDE){
+    setTimeout(()=>{ if(current===ID_SLIDE) sfx.seal(); }, 750);
+  }
   if(current===total-1 && !finaleFired){ fireConfetti(); finaleFired = true; }
 }
 
 function next(){
   if(!unlocked) return;
   if(current===STAR_SLIDE && !constellationDone) return;
-  if(current===3 && !candlesBlown){
+  if(current===CAKE_SLIDE && !candlesBlown){
     blowCandles();
     return;
   }
@@ -684,6 +765,10 @@ stage.addEventListener('click', (e)=>{
 
 document.addEventListener('keydown',(e)=>{
   if(!unlocked) return;
+  if(idZoom.classList.contains('open')){
+    if(e.key==='Escape' || e.key===' ' || e.key==='Enter') closeZoom();
+    return;
+  }
   if(starCard.classList.contains('open')){
     if(e.key==='Escape' || e.key===' ' || e.key==='Enter') closeStar();
     return;
@@ -778,6 +863,8 @@ updateCounter();
 setInterval(updateCounter, 1000);
 
 const STAR_SLIDE = 2;
+const ID_SLIDE = 3;
+const CAKE_SLIDE = 4;
 const FOTOS_DIR = 'fotos/';
 const FOTO_EXT = '.jpg';
 
@@ -789,6 +876,7 @@ const skyFinal = document.getElementById('skyFinal');
 const starCard = document.getElementById('starCard');
 const starImg = document.getElementById('starImg');
 const starIcon = document.getElementById('starIcon');
+const starPhoto = document.getElementById('starPhoto');
 const starText = document.getElementById('starText');
 const starNum = document.getElementById('starNum');
 
@@ -801,6 +889,28 @@ const starReasons = [...document.querySelectorAll('#reasonsData .reason')].map(e
 const starTotal = starReasons.length;
 const stars = [];
 const segs = [];
+const photoRatio = [];
+let preloading = false;
+
+// el marco toma la proporcion real de cada foto (limitada para que una muy alargada no rompa el diseno)
+function clampRatio(r){
+  return Math.min(Math.max(r, 0.5), 1.9).toFixed(3);
+}
+
+// precarga las fotos una por una al acercarse a la constelacion, para conocer su proporcion antes de abrirlas
+function preloadPhotos(){
+  if(preloading) return;
+  preloading = true;
+  let i = 0;
+  (function loadNext(){
+    if(i >= starTotal) return;
+    const k = i++;
+    const img = new Image();
+    img.onload = ()=>{ photoRatio[k] = img.naturalWidth / img.naturalHeight; loadNext(); };
+    img.onerror = ()=>{ photoRatio[k] = null; loadNext(); };
+    img.src = FOTOS_DIR + 'foto' + (k+1) + FOTO_EXT;
+  })();
+}
 let litCount = 0;
 let constellationDone = false;
 
@@ -881,15 +991,25 @@ function openStar(i){
   starText.textContent = r.text;
   starNum.textContent = litCount + ' de ' + starTotal + ' · toca para cerrar';
 
-  const showPhoto = ()=>{ starImg.style.display = 'block'; starIcon.style.display = 'none'; };
-  const showIcon = ()=>{ starImg.style.display = 'none'; starIcon.style.display = ''; };
-  showIcon();
-  starImg.onload = showPhoto;
-  starImg.onerror = showIcon;
+  starPhoto.classList.remove('ready', 'has-photo');
+  starPhoto.style.setProperty('--ar', photoRatio[i] ? clampRatio(photoRatio[i]) : '1');
+
+  const reveal = (withPhoto)=>{
+    if(withPhoto){
+      starPhoto.style.setProperty('--ar', clampRatio(starImg.naturalWidth / starImg.naturalHeight));
+    } else {
+      starPhoto.style.setProperty('--ar', '1');
+    }
+    void starPhoto.offsetWidth;
+    starPhoto.classList.toggle('has-photo', withPhoto);
+    starPhoto.classList.add('ready');
+  };
+  starImg.onload = ()=>reveal(true);
+  starImg.onerror = ()=>reveal(false);
   starImg.removeAttribute('src');
   starImg.src = FOTOS_DIR + 'foto' + (i+1) + FOTO_EXT;
   if(starImg.complete){
-    if(starImg.naturalWidth) showPhoto(); else showIcon();
+    reveal(starImg.naturalWidth > 0);
   }
 
   starCard.classList.add('open');
@@ -1001,6 +1121,12 @@ const sfx = (function(){
       note(hz(PENTA[a] + 24), 0, 0.07, 1.0);
       note(hz(PENTA[(a + 2) % 5] + 24), 0.06, 0.05, 0.9);
     },
+    seal: function(){
+      if(!ready()) return;
+      note(hz(PENTA[0] + 12), 0, 0.14, 2.0);
+      note(hz(PENTA[2] + 12), 0.08, 0.12, 2.0);
+      note(hz(PENTA[4] + 24), 0.16, 0.1, 2.6);
+    },
     close: function(){
       if(!ready()) return;
       note(hz(PENTA[2] + 12), 0, 0.06, 0.9);
@@ -1024,10 +1150,101 @@ soundBtn.addEventListener('click', ()=>{
   soundBtn.setAttribute('aria-label', m ? 'Sonido desactivado' : 'Sonido activado');
 });
 
-(function spawnCosmosStars(){
-  const field = document.getElementById('cosmosStars');
+const idTilt = document.getElementById('idTilt');
+const idFlip = document.getElementById('idFlip');
+const idZoom = document.getElementById('idZoom');
+const idZoomImg = document.getElementById('idZoomImg');
+const ID_FRONT = 'credencial.webp';
+const ID_BACK = 'credencial-reverso.webp';
+let idSide = 'front';
+let idPressed = false;
+let idMoved = false;
+let idDownX = 0;
+let idDownY = 0;
+
+function tiltTo(x, y){
+  idTilt.style.setProperty('--ry', ((x - .5) * 18).toFixed(1) + 'deg');
+  idTilt.style.setProperty('--rx', ((.5 - y) * 14).toFixed(1) + 'deg');
+  idTilt.style.setProperty('--gx', (x * 100).toFixed(0) + '%');
+  idTilt.style.setProperty('--gy', (y * 100).toFixed(0) + '%');
+}
+function tiltReset(){
+  idTilt.style.setProperty('--rx', '0deg');
+  idTilt.style.setProperty('--ry', '0deg');
+  idTilt.style.setProperty('--gx', '50%');
+  idTilt.style.setProperty('--gy', '30%');
+}
+function flipId(){
+  idSide = idSide === 'front' ? 'back' : 'front';
+  idFlip.classList.toggle('flipped', idSide === 'back');
+  sfx.tap();
+}
+
+idTilt.addEventListener('pointerdown', (e)=>{
+  idPressed = true;
+  idMoved = false;
+  idDownX = e.clientX;
+  idDownY = e.clientY;
+});
+idTilt.addEventListener('pointermove', (e)=>{
+  const r = idTilt.getBoundingClientRect();
+  if(r.width && r.height) tiltTo((e.clientX - r.left) / r.width, (e.clientY - r.top) / r.height);
+  if(idPressed && Math.hypot(e.clientX - idDownX, e.clientY - idDownY) > 8) idMoved = true;
+});
+['pointerup', 'pointerleave', 'pointercancel'].forEach(ev=>{
+  idTilt.addEventListener(ev, ()=>{
+    idPressed = false;
+    if(ev !== 'pointerup') tiltReset();
+  });
+});
+// un toque sobre la credencial la voltea; un arrastre solo la inclina; ninguno pasa a la siguiente diapositiva
+idTilt.addEventListener('click', (e)=>{
+  e.stopPropagation();
+  if(!idMoved) flipId();
+});
+
+document.getElementById('idFlipBtn').addEventListener('click', (e)=>{
+  e.stopPropagation();
+  flipId();
+});
+
+function openZoom(){
+  idZoomImg.src = idSide === 'front' ? ID_FRONT : ID_BACK;
+  idZoom.classList.add('open');
+}
+function closeZoom(){
+  idZoom.classList.remove('open');
+}
+document.getElementById('idZoomBtn').addEventListener('click', (e)=>{
+  e.stopPropagation();
+  openZoom();
+});
+idZoom.addEventListener('click', closeZoom);
+
+document.getElementById('idSave').addEventListener('click', (e)=>e.stopPropagation());
+
+document.getElementById('idPrint').addEventListener('click', (e)=>{
+  e.stopPropagation();
+  const front = document.getElementById('printFront');
+  const back = document.getElementById('printBack');
+  // las imagenes ya se mostraron en pantalla, asi que salen de la cache
+  let fired = false;
+  const go = ()=>{
+    if(fired) return;
+    if(!(front.complete && front.naturalWidth && back.complete && back.naturalWidth)) return;
+    fired = true;
+    setTimeout(()=>window.print(), 80);
+  };
+  front.onload = go;
+  back.onload = go;
+  if(!front.getAttribute('src')) front.src = ID_FRONT;
+  if(!back.getAttribute('src')) back.src = ID_BACK;
+  go();
+});
+
+function spawnSkyStars(field, count){
   const tints = ['#ffffff','#ffffff','#ffffff','#cfd8ff','#ffe9b0','#ffc2e0'];
-  for(let i=0;i<110;i++){
+  for(let i=0;i<count;i++){
     const s = document.createElement('div');
     s.className = 'star';
     const size = 1 + Math.random()*2.2;
@@ -1041,6 +1258,8 @@ soundBtn.addEventListener('click', ()=>{
     s.style.animationDelay = (Math.random()*4) + 's';
     field.appendChild(s);
   }
-})();
+}
+spawnSkyStars(document.getElementById('cosmosStars'), 110);
+spawnSkyStars(document.getElementById('lockStars'), 90);
 
 updateProgress();
